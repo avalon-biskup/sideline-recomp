@@ -1,0 +1,41 @@
+# sound wrapper (Miles Sound System front-end) replaced by native mixer
+5738d hle_mss_init
+573af hle_ret1       # init MDI
+57414 hle_ret1       # redbook
+5745a hle_dig_init
+57521 hle_ret0       # shutdown
+575bd hle_seq_play
+5764d hle_seq_stop
+5766c hle_seq_pause
+5768b hle_seq_resume
+576aa hle_seq_status
+576e5 hle_seq_setvol
+57708 hle_seq_getvol
+57986 hle_voice_busy
+579db hle_voice_count
+579f7 hle_voice_play
+57ae9 hle_dig_setvol
+57b0c hle_dig_getvol
+57b31 hle_stream_open
+57b92 hle_stream_ready
+57bb7 hle_stream_load
+57be2 hle_dig_stop
+4c71b hle_ret0       # 120 Hz timer registration (driven by guest_tick)
+# widescreen (src/wide.c)
+143a8 ws_flush
+17364 ws_bg_init
+172b2 ws_bg_offsets
+17466 ws_bg_layer
+17c36 ws_scroll_fwd
+17c1f ws_scroll_back
+49055 ws_flip
+11b8e ws_sprite
+11df8 ws_sprite_wave
+1183b ws_load_stage
+14938 ws_new_stage
+# controller rumble (src/rumble.c)
+22e7d rb_bomb
+210b4 rb_die
+15940 rb_sound
+2aacd rb_boss
+2904a rb_blast

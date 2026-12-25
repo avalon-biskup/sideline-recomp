@@ -1,0 +1,23 @@
+# Allow-list: only source goes in. Game files, generated code, downloads and builds stay out.
+/*
+!/.gitignore
+!/README.md
+!/recomp/
+/recomp/*
+!/recomp/CMakeLists.txt
+!/recomp/src/
+!/recomp/tools/
+!/recomp/assets/
+!/recomp/linux/
+!/recomp/win/
+/recomp/tools/local.sh
+/recomp/assets/*
+!/recomp/assets/icon.png
+!/recomp/assets/banner.png
+/recomp/linux/dl/
+/recomp/linux/tmp/
+/recomp/linux/image/*.tar.gz
+/recomp/win/*
+!/recomp/win/res/
+.DS_Store
+__pycache__/

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SideLine
+Comment=Side-scrolling shooter (EMAG, 1996)
+Exec=sideline
+Icon=sideline
+Categories=Game;ArcadeGame;
+StartupWMClass=sideline
+Terminal=false
+X-AppImage-Version=1.1

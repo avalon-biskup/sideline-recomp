@@ -3,7 +3,7 @@
 # usage: extract_music.sh sideline.BIN outdir
 set -e
 BIN="$1"; OUT="$2"; mkdir -p "$OUT"
-set -- 92817 116841 141141 164521 188704 212986 237180 262914 286471
+set -- 92817 116841 141116 164521 188704 212986 237130 262864 286471
 t=2
 while [ $# -gt 1 ]; do
   f=$(printf "%s/track%02d.mp3" "$OUT" $t)

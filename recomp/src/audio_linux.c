@@ -13,7 +13,7 @@ static SDL_AudioDeviceID dev;
 #define LK SDL_LockAudioDevice(dev)
 #define UL SDL_UnlockAudioDevice(dev)
 // --- CD tracks (frame addresses taken from sideline.cue) ---
-const u32 cd_start[]={0,92817,116841,141141,164521,188704,212986,237180,262914}; const int cd_tracks=9; const u32 cd_leadout=286471;
+const u32 cd_start[]={0,92817,116841,141116,164521,188704,212986,237130,262864}; const int cd_tracks=9; const u32 cd_leadout=286471;
 static mp3dec_ex_t cdd; static mp3dec_ex_t*cdf; static int cd_track; static u32 cd_lba,cd_end,cd_from; static u64 cd_played; static int cd_on,cd_paused; static float cdg=1;
 // music is levelled to -20 LUFS: measured loudness of each CD track, and MIDI songs are measured when they start
 #define LOUD -20.0
@@ -95,7 +95,7 @@ static float level(void){
   float g=L<-60?1:powf(10,(LOUD-L)/20); if(g>3)g=3; if(getenv("SL_AUDIOLOG")) fprintf(stderr,"MIDI %.1f LUFS, gain %.2f, %d blocks, %d ms\n",L,g,nb,(int)(now_us()-t0)/1000);
   if(nm<32&&!xabort){ memo[nm].h=h; memo[nm++].g=g; } return g; }
 void audio_open(void){
-  char p[1100]; snprintf(p,sizeof p,"%s/synth.sf2",data_dir); synth=tsf_load_filename(p);
+  char p[1100]; snprintf(p,sizeof p,"%s/synth.sf2",res_dir); synth=tsf_load_filename(p);
   if(synth){ tsf_set_output(synth,TSF_STEREO_INTERLEAVED,RATE,0); tsf_set_max_voices(synth,128); probe=tsf_copy(synth); if(probe){ tsf_set_output(probe,TSF_STEREO_INTERLEAVED,RATE,0); tsf_set_max_voices(probe,128); } msynth=synth; song_reset(); } else fprintf(stderr,"no MIDI synth: %s\n",p);
   SDL_AudioSpec a={0}; a.freq=RATE;a.format=AUDIO_F32SYS;a.channels=2;a.samples=512;a.callback=cb; dev=SDL_OpenAudioDevice(0,0,&a,0,0); if(!dev) fprintf(stderr,"audio: %s\n",SDL_GetError()); else SDL_PauseAudioDevice(dev,0); }
 void audio_close(void){ if(dev){ SDL_CloseAudioDevice(dev); dev=0; } }

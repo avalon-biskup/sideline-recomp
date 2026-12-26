@@ -1,7 +1,7 @@
 // Measures every XMIDI song in MUSIC.MPF through the macOS DLS synth and prints a gain table
 // (FNV-1a hash of the EVNT data, gain to -20 LUFS) for the Windows build, which has no synth to measure with.
 #include "../src/audio.m"
-Config cfg={2,0,0,90,100,0}; char data_dir[1024],save_dir[1024],mp3_dir[1024];
+Config cfg={2,0,0,90,100,0}; char data_dir[1024],save_dir[1024],mp3_dir[1024],res_dir[1024];
 u64 now_us(void){ return clock_gettime_nsec_np(CLOCK_UPTIME_RAW)/1000; }
 u32 vga_read(u32 a){ return 0; } void vga_write(u32 a,u32 v){}
 int main(int argc,char**argv){

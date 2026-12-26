@@ -15,7 +15,7 @@ static SDL_AudioDeviceID dev;
 #define LK SDL_LockAudioDevice(dev)
 #define UL SDL_UnlockAudioDevice(dev)
 // --- CD tracks (frame addresses taken from sideline.cue) ---
-const u32 cd_start[]={0,92817,116841,141141,164521,188704,212986,237180,262914}; const int cd_tracks=9; const u32 cd_leadout=286471;
+const u32 cd_start[]={0,92817,116841,141116,164521,188704,212986,237130,262864}; const int cd_tracks=9; const u32 cd_leadout=286471;
 static int cd_track; static u32 cd_lba,cd_end,cd_from; static u64 cd_played; static int cd_on,cd_paused; static float cdg=1;
 #define LOUD -20.0
 static const float cd_lufs[]={0,LOUD,-21.2,-20.3,-19.9,-18.5,-18.4,-20.1,-22.6,-21.5};

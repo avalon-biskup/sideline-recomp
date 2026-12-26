@@ -13,7 +13,7 @@ Play EMAG's *SideLine* as a real macOS, Windows or Linux program. No DOSBox, no 
 ![Widescreen](https://img.shields.io/badge/widescreen-16%3A9%20and%2016%3A10-2ea043?style=flat-square)
 ![Players](https://img.shields.io/badge/players-1%20or%202-8957e5?style=flat-square)
 
-[At a glance](#-at-a-glance) · [Before and after](#-before-and-after) · [What's new](#-what-was-added) · [Controls](#-controls) · [Good to know](#-good-to-know) · [Build it](#-build-it-yourself) · [How it works](#-how-it-works) · [Credits](#-built-on-the-work-of-others)
+[At a glance](#-at-a-glance) · [First start](#-first-start) · [Before and after](#-before-and-after) · [What's new](#-what-was-added) · [Controls](#-controls) · [Good to know](#-good-to-know) · [Build it](#-build-it-yourself) · [How it works](#-how-it-works) · [Credits](#-built-on-the-work-of-others)
 
 </div>
 
@@ -30,11 +30,26 @@ Play EMAG's *SideLine* as a real macOS, Windows or Linux program. No DOSBox, no 
 |---|---|
 | 🖥️ **True widescreen** | 16:9 shows a third more of the level, with nothing stretched. 16:10 and the original 4:3 are one click away |
 | ⚡ **A native program** | The game's own code, translated to C and compiled for your computer |
-| 🎵 **CD music without the CD** | The disc's 8 music tracks play from 55 MB of MP3, instead of a 674 MB disc image |
+| 🎵 **CD music without the CD** | The disc's 8 music tracks play from 55 MB of MP3, made from your own copy the first time you start |
 | 🔊 **Even volume** | Songs are levelled, so the end-of-stage music no longer drowns out the rest |
-| 🎮 **Controllers that rumble** | Bombs, bosses, hits and power-ups each have their own feel |
+| 🎮 **Controllers that rumble** | Bombs, bosses, hits and power-ups each have their own feel. Each player can choose their controller |
 | 👥 **Two players** | The second player can join at any time, on the same keyboard or with a controller |
-| 🍎🪟🐧 **macOS, Windows and Linux** | One self-contained app for each, with nothing else to install |
+| 🍎🪟🐧 **macOS, Windows and Linux** | One app for each, with nothing else to install. You add your copy of the game once |
+
+## 📂 First start
+
+The app doesn't contain the game. The first time you open it, choose your own copy of SideLine, or drop it on the window:
+
+| | |
+|---|---|
+| 🗜️ **A zip** | Such as the eXoDOS release. No need to unpack it |
+| 💿 **The CD image** | `.cue`, `.bin`, `.img` or `.iso` |
+| 📁 **A folder** | One that holds the CD image, or a zip with it |
+
+It checks the files, copies what it needs and turns the CD music into MP3. That takes seconds on a recent Mac, and it's only
+done once. Your original is never changed, and you can delete or move it afterwards.
+
+<sub>The installed game folder alone isn't enough: SideLine leaves its biggest files on the CD. An `.iso` works but has no music, because that format can't hold it.</sub>
 
 ## 📸 Before and after
 
@@ -74,7 +89,7 @@ shape. The extra room is ahead of you, so you see what's coming sooner.
 
 ### One window before you play
 
-<img src="docs/launcher.png" alt="The launcher, here on Linux" width="46%" align="right">
+<img src="docs/launcher.png" alt="The launcher on macOS, the first time it opens" width="46%" align="right">
 
 It opens before each game and remembers your choices.
 
@@ -85,6 +100,8 @@ It opens before each game and remembers your choices.
 **Smooth scaling.** Softens the pixels. Leave it off to keep them sharp.
 
 **Volume.** Music and effects, each on its own.
+
+**Controllers.** One choice for each player: automatic, off, or one of those connected.
 
 <br clear="right">
 
@@ -120,18 +137,18 @@ It opens before each game and remembers your choices.
 | **Bomb** | `C` | left `Shift` | X or Y |
 | **Start or join** | `Enter` | `Enter` | Start |
 
-The first controller plugged in is player 1, the second is player 2. `Esc` or the controller's Back button goes back, `Y` and `N` answer "Continue?", and `Alt`+`Enter` switches full screen.
+On automatic, the first controller plugged in is player 1 and the second is player 2. The launcher lets you choose instead. `Esc` or the controller's Back button goes back, `Y` and `N` answer "Continue?", and `Alt`+`Enter` switches full screen.
 
 ## 📋 Good to know
 
-- **macOS** has been played, with a controller too.
-- **Windows** builds, but hasn't been run on a Windows PC yet.
+- **macOS** has been played, with a controller too. That was before the game import and the controller choice were added.
+- **Windows** builds, but hasn't been run on a Windows PC yet, the import included.
 - **Linux** has been checked in an emulated environment, not on a real PC with a screen, speakers and a controller.
 - **The ending** hasn't been checked on any of them.
 - **On Windows "N" editions**, install the Media Feature Pack, or the CD music stays silent.
 - **Songs that aren't on the CD** are MIDI. Each system plays them with its own instruments, so they sound a little different.
 
-High scores, and the log on Windows and Linux, are kept here:
+The imported game, high scores, and the log on Windows and Linux are kept here:
 
 | | Folder |
 |---|---|
@@ -141,35 +158,27 @@ High scores, and the log on Windows and Linux, are kept here:
 
 ## 🔧 Build it yourself
 
-**You need your own copy of SideLine and its CD image.** This repository holds no game files, no music and none of the
+**You need `MAIN.EXE` from your own copy of SideLine.** This repository holds no game files, no music and none of the
 code translated from the game. Everything is built on a Mac, for all three systems.
 
 > [!IMPORTANT]
-> A finished build contains the game's files and music. Keep it to yourself.
+> A finished build has no game files in it, but it does contain code translated from the game. Keep it to yourself.
 
-**1. Add the game.** In the `recomp` folder:
+**1. Add two files** to the `recomp` folder:
 
-| Folder | What goes in it |
+| File | Where it goes |
 |---|---|
-| `orig/` | The installed game: `MAIN.EXE`, `SIDELINE.PKS` and the rest |
-| `data/` | `API4GW.INI` `APIFONT.FNT` `MUSIC.MPF` `RANK.DAT` `SIDELI95.CFG` `SIDELINE.CD` `SIDELINE.CFG` `SIDELINE.PKS` `SOUND.DPF`, and a copy of `assets/banner.png` |
+| `MAIN.EXE`, from the CD | `orig/` |
+| `lame-4.1.tar.gz`, from [LAME](https://lame.sourceforge.io) | `linux/dl/`, for all three systems |
 
-**2. Get the music from the CD image.** This needs `lame`:
+**2. Translate the game and compile it:**
 
 ```bash
 cd recomp
-tools/extract_music.sh /path/to/sideline.BIN data/music
-```
-
-**3. Translate the game and compile it:**
-
-```bash
-python3 tools/recomp.py orig/MAIN.EXE gen src/hooks.txt
-cmake -G Ninja -S . -B build
 tools/b.sh
 ```
 
-**4. Make the app you want:**
+**3. Make the app you want:**
 
 ```bash
 tools/bundle.sh        # macOS: SideLine.app
@@ -186,7 +195,7 @@ Builds go to `recomp/dist`. To send them elsewhere, set `DEST_MACOS`, `DEST_WIND
 
 | | Tools | Downloads |
 |---|---|---|
-| **macOS** | Xcode command line tools; Homebrew `cmake`, `ninja`, `sdl2-compat` and `sdl3`; Python with `capstone` | None |
+| **macOS** | Xcode command line tools; Homebrew `cmake`, `ninja`, `sdl2-compat` and `sdl3`; Python with `capstone` | Only LAME, above |
 | **Windows** | The above, and Homebrew `mingw-w64` | `SDL2-devel-2.32.10-mingw.tar.gz` from [SDL](https://github.com/libsdl-org/SDL/releases), unpacked in `recomp/win/sdl2` |
 | **Linux** | The above, and a running Docker engine | The files below, in `recomp/linux/dl` |
 
@@ -221,6 +230,7 @@ in for DOS, the VGA card and the sound card.
 | File | Job |
 |---|---|
 | [recomp.py](recomp/tools/recomp.py) | Reads `MAIN.EXE` and writes the C code |
+| [import.c](recomp/src/import.c) | Finds the game in a folder, zip or CD image, checks it and makes the MP3s |
 | [rt.c](recomp/src/rt.c) | Memory, timing and the DOS calls the game makes |
 | [video.c](recomp/src/video.c) | The VGA picture, the window, keyboard and controllers |
 | [wide.c](recomp/src/wide.c) | Widescreen. The game builds its picture column by column, so this gives it more columns to draw |
@@ -235,14 +245,14 @@ in for DOS, the VGA card and the sound card.
 |---|---|
 | [SDL](https://www.libsdl.org) | Window, picture, sound and controllers |
 | [Capstone](https://www.capstone-engine.org) | Reads the game's machine code |
-| [LAME](https://lame.sourceforge.io) | Makes the MP3 files |
+| [LAME](https://lame.sourceforge.io) | Makes the MP3 files, inside the app |
 | [minimp3](https://github.com/lieff/minimp3) | Plays them on Linux |
 | [TinySoundFont](https://github.com/schellingb/TinySoundFont) and [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) | Play the MIDI songs on Linux |
 | [stb_truetype](https://github.com/nothings/stb) and [DejaVu Sans](https://dejavu-fonts.github.io) | The launcher's text on Linux |
 | [MinGW-w64](https://www.mingw-w64.org) | Builds the Windows version from a Mac |
 | [AppImage runtime](https://github.com/AppImage/type2-runtime) | Makes the Linux version a single file |
 
-**Made for this project:** the translator, the runtime, widescreen, rumble, the levelled music, the launchers and the
+**Made for this project:** the translator, the runtime, the game import, widescreen, rumble, the levelled music, the launchers and the
 packaging for the three systems.
 
 ---

@@ -8,7 +8,7 @@ static u8 plane[4][65536]; static u8 latch[4];
 static u8 seq[8],gc[16],crtc[64],seqi,gci,crtci; static u8 dac[768]; static int daci,dacr,dacsub; static u32 pal[256];
 static int vesaw,vesah; 
 static SDL_Window*win; static SDL_Renderer*ren; static SDL_Texture*tex; static int texw,texh;
-u32 frame_no; 
+u32 frame_no; static void fake_pads(void);
 u32 vga_read(u32 a){ a&=0xffff; if(vesaw) return MEM[0x7000000+vesa_bank*65536+a]; if(!vga_planar) return plane[a&3][a>>2];
   for(int i=0;i<4;i++) latch[i]=plane[i][a]; return plane[gc[4]&3][a]; }
 void vga_write(u32 a,u32 v){ a&=0xffff; if(vesaw){ MEM[0x7000000+vesa_bank*65536+a]=v; return; } if(!vga_planar){ plane[a&3][a>>2]=v; return; }
@@ -42,7 +42,7 @@ void video_open(void){
 #ifdef _WIN32
   SDL_SetMainReady(); SDL_SetHint("SDL_WINDOWS_DPI_SCALING","1");
 #endif
-  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_GAMECONTROLLER)) fatal("SDL: %s",SDL_GetError());
+  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_GAMECONTROLLER)) fatal("SDL: %s",SDL_GetError()); fake_pads();
   int h=720,w=cfg.aspect==0?960:cfg.aspect==1?1152:1280;
   win=SDL_CreateWindow("SideLine",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,w,h,SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI|(cfg.fullscreen?SDL_WINDOW_FULLSCREEN_DESKTOP:0));
   ren=SDL_CreateRenderer(win,-1,0); if(!win||!ren) fatal("SDL: %s",SDL_GetError());
@@ -73,8 +73,22 @@ static void key(int sc,int down){ if(!scinit)mkmap(); int v=sc<512?scmap[sc]:0; 
     case SDL_SCANCODE_SPACE: case SDL_SCANCODE_Z: put(0x36,down);break; case SDL_SCANCODE_X: put(0x11d,down);break; case SDL_SCANCODE_C: put(0x138,down);break;
     case SDL_SCANCODE_W:put(0x148,down);break; case SDL_SCANCODE_S:put(0x150,down);break; case SDL_SCANCODE_A:put(0x14b,down);break; case SDL_SCANCODE_D:put(0x14d,down);break; }
   put(v,down); }
-// --- game controllers: first pad = player 1, second = player 2
+// --- game controllers. The launcher's choice per player: any, none, or one maker and model.
 static SDL_GameController*pad[2]; static u16 padst[2];
+static int model(int j){ return (int)((u32)SDL_JoystickGetDeviceVendor(j)<<16|SDL_JoystickGetDeviceProduct(j)); }
+static void fake_pads(void){ // tests: SL_PAD="Name,vendor,product;..." (hex) plugs in made-up controllers
+  const char*e=getenv("SL_PAD"); while(e&&*e){ char n[64]; unsigned v=0,p=0; if(sscanf(e,"%63[^,],%x,%x",n,&v,&p)<3) return;
+    SDL_VirtualJoystickDesc d={0}; d.version=SDL_VIRTUAL_JOYSTICK_DESC_VERSION; d.type=SDL_JOYSTICK_TYPE_GAMECONTROLLER; d.naxes=SDL_CONTROLLER_AXIS_MAX; d.nbuttons=SDL_CONTROLLER_BUTTON_MAX; d.vendor_id=v; d.product_id=p; d.button_mask=(1u<<SDL_CONTROLLER_BUTTON_MAX)-1; d.axis_mask=(1u<<SDL_CONTROLLER_AXIS_MAX)-1; d.name=n;
+    if(SDL_JoystickAttachVirtualEx(&d)<0) fprintf(stderr,"SL_PAD: %s\n",SDL_GetError()); e=strchr(e,';'); if(e)e++; } }
+int pad_open(void){ SDL_SetMainReady(); SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1"); if(SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)) return 0; fake_pads(); return 1; }
+int pad_list(PadInfo*l,int max){ int n=0; SDL_GameControllerUpdate();
+  for(int j=0;j<SDL_NumJoysticks()&&n<max;j++){ if(!SDL_IsGameController(j)) continue; int id=model(j),k=0; if(id==0||id==-1) continue; while(k<n&&l[k].id!=id) k++; if(k<n) continue; const char*s=SDL_GameControllerNameForIndex(j); l[n].id=id; snprintf(l[n++].name,64,"%s",s?s:"Controller"); }
+  return n; }
+void pad_shut(void){ SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER); }
+static void pad_assign(void){ // a chosen controller goes to its player first, then the others fill up in the order they came
+  for(int any=0;any<2;any++) for(int i=0;i<2;i++){ if(pad[i]||cfg.pad[i]==-1||(cfg.pad[i]==0)!=any) continue;
+    for(int j=0;j<SDL_NumJoysticks();j++){ if(!SDL_IsGameController(j)||(!any&&model(j)!=cfg.pad[i])) continue; SDL_JoystickID id=SDL_JoystickGetDeviceInstanceID(j); int used=0; for(int k=0;k<2;k++) if(pad[k]&&SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad[k]))==id) used=1; if(used) continue;
+      if((pad[i]=SDL_GameControllerOpen(j))){ fprintf(stderr,"player %d: %s\n",i+1,SDL_GameControllerName(pad[i])); break; } } } }
 void pad_rumble(int i,int lo,int hi,int ms){ if(pad[i]) SDL_GameControllerRumble(pad[i],lo,hi,ms); }
 static void pads(void){
   static const u16 m[2][9]={{0x48,0x50,0x4b,0x4d,0x36,0x11d,0x138,0x1c,1},{0x148,0x150,0x14b,0x14d,0x1d,0x38,0x2a,0x1c,1}};
@@ -85,8 +99,8 @@ static void pads(void){
     for(int k=0;k<9;k++) if((st^padst[i])>>k&1) put(m[i][k],st>>k&1); padst[i]=st; } }
 void video_poll(CPU*c){ SDL_Event e; (void)c;
   while(SDL_PollEvent(&e)){ if(e.type==SDL_QUIT) exit(0);
-    if(e.type==SDL_CONTROLLERDEVICEADDED){ for(int i=0;i<2;i++) if(!pad[i]){ pad[i]=SDL_GameControllerOpen(e.cdevice.which); break; } }
-    if(e.type==SDL_CONTROLLERDEVICEREMOVED) for(int i=0;i<2;i++) if(pad[i]&&!SDL_GameControllerGetAttached(pad[i])){ SDL_GameControllerClose(pad[i]); pad[i]=0; }
+    if(e.type==SDL_CONTROLLERDEVICEADDED) pad_assign();
+    if(e.type==SDL_CONTROLLERDEVICEREMOVED) for(int i=0;i<2;i++) if(pad[i]&&!SDL_GameControllerGetAttached(pad[i])){ SDL_GameControllerClose(pad[i]); pad[i]=0; pad_assign(); }
     if(e.type==SDL_KEYDOWN||e.type==SDL_KEYUP){ if(e.key.keysym.mod&KMOD_GUI) continue;
       if(e.key.keysym.scancode==SDL_SCANCODE_RETURN&&(e.key.keysym.mod&KMOD_ALT)){ if(e.type==SDL_KEYDOWN&&!e.key.repeat){ cfg.fullscreen^=1; SDL_SetWindowFullscreen(win,cfg.fullscreen?SDL_WINDOW_FULLSCREEN_DESKTOP:0);} continue; }
       key(e.key.keysym.scancode,e.type==SDL_KEYDOWN); } }

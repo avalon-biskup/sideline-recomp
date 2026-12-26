@@ -2,7 +2,7 @@
 // (FNV-1a hash of the EVNT data, gain to -20 LUFS). Rerun if the SoundFont changes.
 #define MEASURE_ALL
 #include "../src/audio_linux.c"
-Config cfg={2,0,0,90,100,0}; char data_dir[1024],save_dir[1024],mp3_dir[1024];
+Config cfg={2,0,0,90,100,0}; char data_dir[1024],save_dir[1024],mp3_dir[1024],res_dir[1024];
 u64 now_us(void){ return 0; } u32 vga_read(u32 a){ return 0; } void vga_write(u32 a,u32 v){}
 int main(int argc,char**argv){
   FILE*f=fopen(argv[1],"rb"); if(!f) return 1; fseek(f,0,SEEK_END); long n=ftell(f); rewind(f); u8*d=malloc(n); if(fread(d,1,n,f)!=n) return 1; fclose(f);

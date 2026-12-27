@@ -13,8 +13,6 @@ Play EMAG's *SideLine* as a real macOS, Windows or Linux program. No DOSBox, no 
 ![Widescreen](https://img.shields.io/badge/widescreen-16%3A9%20and%2016%3A10-2ea043?style=flat-square)
 ![Players](https://img.shields.io/badge/players-1%20or%202-8957e5?style=flat-square)
 
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
-
 [At a glance](#-at-a-glance) · [First start](#-first-start) · [Before and after](#-before-and-after) · [What's new](#-what-was-added) · [Controls](#-controls) · [Good to know](#-good-to-know) · [Build it](#-build-it-yourself) · [How it works](#-how-it-works) · [Credits](#-built-on-the-work-of-others)
 
 </div>

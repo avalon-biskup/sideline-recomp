@@ -17,7 +17,8 @@ Controls        Player 1         Player 2
 Enter starts or joins, Y/N answers "Continue?", Esc goes back,
 Alt+Enter toggles full screen.
 Game controllers: A fire, B change, X bomb, Start, Back = Esc. They rumble.
-Choose in the launcher which one each player uses.
+Choose in the launcher which one each player uses. "Buttons..." beside it changes
+what each button does.
 
 The launcher offers 4:3 (original), 16:10 and 16:9. Widescreen shows more of the
 level; menus, title screens and stage 5 stay at the original width.

@@ -38,6 +38,7 @@ static void compose(void){
 static const char*shotdir; static int shotevery; static char script[65536]; static char*sp;
 void video_open(void){
   SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY,cfg.smooth?"1":"0"); SDL_SetHint(SDL_HINT_VIDEO_HIGHDPI_DISABLED,"0");
+  if(getenv("RECOMPLAUNCHER")) SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"0"); // its overlay uses the controller too
   SDL_SetHint("SDL_JOYSTICK_HIDAPI_PS4_RUMBLE","1"); SDL_SetHint("SDL_JOYSTICK_HIDAPI_PS5_RUMBLE","1");
 #ifdef _WIN32
   SDL_SetMainReady(); SDL_SetHint("SDL_WINDOWS_DPI_SCALING","1");
@@ -75,19 +76,19 @@ static void key(int sc,int down){ if(!scinit)mkmap(); int v=sc<512?scmap[sc]:0; 
   put(v,down); }
 // --- game controllers. The launcher's choice per player: any, none, or one maker and model.
 static SDL_GameController*pad[2]; static u16 padst[2];
-static int model(int j){ return (int)((u32)SDL_JoystickGetDeviceVendor(j)<<16|SDL_JoystickGetDeviceProduct(j)); }
+int pad_model(int j){ return (int)((u32)SDL_JoystickGetDeviceVendor(j)<<16|SDL_JoystickGetDeviceProduct(j)); }
 static void fake_pads(void){ // tests: SL_PAD="Name,vendor,product;..." (hex) plugs in made-up controllers
   const char*e=getenv("SL_PAD"); while(e&&*e){ char n[64]; unsigned v=0,p=0; if(sscanf(e,"%63[^,],%x,%x",n,&v,&p)<3) return;
     SDL_VirtualJoystickDesc d={0}; d.version=SDL_VIRTUAL_JOYSTICK_DESC_VERSION; d.type=SDL_JOYSTICK_TYPE_GAMECONTROLLER; d.naxes=SDL_CONTROLLER_AXIS_MAX; d.nbuttons=SDL_CONTROLLER_BUTTON_MAX; d.vendor_id=v; d.product_id=p; d.button_mask=(1u<<SDL_CONTROLLER_BUTTON_MAX)-1; d.axis_mask=(1u<<SDL_CONTROLLER_AXIS_MAX)-1; d.name=n;
-    if(SDL_JoystickAttachVirtualEx(&d)<0) fprintf(stderr,"SL_PAD: %s\n",SDL_GetError()); e=strchr(e,';'); if(e)e++; } }
+    int at=SDL_JoystickAttachVirtualEx(&d); if(at<0) fprintf(stderr,"SL_PAD: %s\n",SDL_GetError()); else { SDL_Joystick*j=SDL_JoystickOpen(at); SDL_JoystickSetVirtualAxis(j,SDL_CONTROLLER_AXIS_TRIGGERLEFT,-32768); SDL_JoystickSetVirtualAxis(j,SDL_CONTROLLER_AXIS_TRIGGERRIGHT,-32768); } e=strchr(e,';'); if(e)e++; } }
 int pad_open(void){ SDL_SetMainReady(); SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1"); if(SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)) return 0; fake_pads(); return 1; }
 int pad_list(PadInfo*l,int max){ int n=0; SDL_GameControllerUpdate();
-  for(int j=0;j<SDL_NumJoysticks()&&n<max;j++){ if(!SDL_IsGameController(j)) continue; int id=model(j),k=0; if(id==0||id==-1) continue; while(k<n&&l[k].id!=id) k++; if(k<n) continue; const char*s=SDL_GameControllerNameForIndex(j); l[n].id=id; snprintf(l[n++].name,64,"%s",s?s:"Controller"); }
+  for(int j=0;j<SDL_NumJoysticks()&&n<max;j++){ if(!SDL_IsGameController(j)) continue; int id=pad_model(j),k=0; if(id==0||id==-1) continue; while(k<n&&l[k].id!=id) k++; if(k<n) continue; const char*s=SDL_GameControllerNameForIndex(j); l[n].id=id; snprintf(l[n++].name,64,"%s",s?s:"Controller"); }
   return n; }
 void pad_shut(void){ SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER); }
 static void pad_assign(void){ // a chosen controller goes to its player first, then the others fill up in the order they came
   for(int any=0;any<2;any++) for(int i=0;i<2;i++){ if(pad[i]||cfg.pad[i]==-1||(cfg.pad[i]==0)!=any) continue;
-    for(int j=0;j<SDL_NumJoysticks();j++){ if(!SDL_IsGameController(j)||(!any&&model(j)!=cfg.pad[i])) continue; SDL_JoystickID id=SDL_JoystickGetDeviceInstanceID(j); int used=0; for(int k=0;k<2;k++) if(pad[k]&&SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad[k]))==id) used=1; if(used) continue;
+    for(int j=0;j<SDL_NumJoysticks();j++){ if(!SDL_IsGameController(j)||(!any&&pad_model(j)!=cfg.pad[i])) continue; SDL_JoystickID id=SDL_JoystickGetDeviceInstanceID(j); int used=0; for(int k=0;k<2;k++) if(pad[k]&&SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad[k]))==id) used=1; if(used) continue;
       if((pad[i]=SDL_GameControllerOpen(j))){ fprintf(stderr,"player %d: %s\n",i+1,SDL_GameControllerName(pad[i])); break; } } } }
 void pad_rumble(int i,int lo,int hi,int ms){ if(pad[i]) SDL_GameControllerRumble(pad[i],lo,hi,ms); }
 static void pads(void){
@@ -95,7 +96,7 @@ static void pads(void){
   for(int i=0;i<2;i++){ SDL_GameController*p=pad[i]; u16 st=0; if(p){
 #define B(b) SDL_GameControllerGetButton(p,SDL_CONTROLLER_BUTTON_##b)
       int x=SDL_GameControllerGetAxis(p,SDL_CONTROLLER_AXIS_LEFTX),y=SDL_GameControllerGetAxis(p,SDL_CONTROLLER_AXIS_LEFTY);
-      st=(B(DPAD_UP)||y<-12000)|(B(DPAD_DOWN)||y>12000)<<1|(B(DPAD_LEFT)||x<-12000)<<2|(B(DPAD_RIGHT)||x>12000)<<3|B(A)<<4|(B(B)|B(RIGHTSHOULDER))<<5|(B(X)|B(Y))<<6|B(START)<<7|B(BACK)<<8; }
+      st=(B(DPAD_UP)||y<-12000)|(B(DPAD_DOWN)||y>12000)<<1|(B(DPAD_LEFT)||x<-12000)<<2|(B(DPAD_RIGHT)||x>12000)<<3|0; u32 h=pad_held(p); for(int a=0;a<NACT;a++) if(h&map_get(i,a)) st|=1<<(4+a); }
     for(int k=0;k<9;k++) if((st^padst[i])>>k&1) put(m[i][k],st>>k&1); padst[i]=st; } }
 void video_poll(CPU*c){ SDL_Event e; (void)c;
   while(SDL_PollEvent(&e)){ if(e.type==SDL_QUIT) exit(0);
@@ -105,8 +106,9 @@ void video_poll(CPU*c){ SDL_Event e; (void)c;
       if(e.key.keysym.scancode==SDL_SCANCODE_RETURN&&(e.key.keysym.mod&KMOD_ALT)){ if(e.type==SDL_KEYDOWN&&!e.key.repeat){ cfg.fullscreen^=1; SDL_SetWindowFullscreen(win,cfg.fullscreen?SDL_WINDOW_FULLSCREEN_DESKTOP:0);} continue; }
       key(e.key.keysym.scancode,e.type==SDL_KEYDOWN); } }
   pads();
-  // scripted keys for tests:  frame+KeyName / frame-KeyName ; separated by spaces
-  while(sp&&*sp){ int f=0,n=0; char op; char nm[32]; if(sscanf(sp," %d%c%31s%n",&f,&op,nm,&n)<3){*sp=0;break;} if((u32)f>frame_no)break; sp+=n; for(char*q=nm;*q;q++)if(*q=='_')*q=' '; if(!strcmp(nm,"quit"))exit(0); key(SDL_GetScancodeFromName(nm),op=='+'); } }
+  // scripted keys for tests:  frame+KeyName / frame-KeyName ; separated by spaces. pad1:b is a button of a made-up controller
+  while(sp&&*sp){ int f=0,n=0; char op; char nm[32]; if(sscanf(sp," %d%c%31s%n",&f,&op,nm,&n)<3){*sp=0;break;} if((u32)f>frame_no)break; sp+=n; for(char*q=nm;*q;q++)if(*q=='_')*q=' '; if(!strcmp(nm,"quit"))exit(0);
+    if(!strncmp(nm,"pad",3)&&nm[3]&&nm[4]==':'){ int i=nm[3]=='2',b=map_bit(nm+5,(int)strlen(nm+5)); SDL_Joystick*j=pad[i]?SDL_GameControllerGetJoystick(pad[i]):0; if(j&&b>=0){ if(b<21) SDL_JoystickSetVirtualButton(j,b,op=='+'); else SDL_JoystickSetVirtualAxis(j,b==21?SDL_CONTROLLER_AXIS_TRIGGERLEFT:SDL_CONTROLLER_AXIS_TRIGGERRIGHT,op=='+'?32767:-32768); } continue; } key(SDL_GetScancodeFromName(nm),op=='+'); } }
 #define Z 0
 const u8 sc_ascii[128]={Z,27,'1','2','3','4','5','6','7','8','9','0','-','=',8,9,'q','w','e','r','t','y','u','i','o','p','[',']',13,Z,'a','s','d','f','g','h','j','k','l',';','\'','`',Z,'\\','z','x','c','v','b','n','m',',','.','/',Z,'*',Z,' '};
 const u8 sc_ascii_sh[128]={Z,27,'!','@','#','$','%','^','&','*','(',')','_','+',8,Z,'Q','W','E','R','T','Y','U','I','O','P','{','}',13,Z,'A','S','D','F','G','H','J','K','L',':','"','~',Z,'|','Z','X','C','V','B','N','M','<','>','?',Z,'*',Z,' '};

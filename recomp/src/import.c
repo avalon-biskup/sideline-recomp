@@ -42,7 +42,8 @@ volatile int import_percent;
 static u64 done_,total_; static pthread_mutex_t mx=PTHREAD_MUTEX_INITIALIZER;
 static void step(u64 n){ pthread_mutex_lock(&mx); done_+=n; int p=total_?(int)(done_*100/total_):0; import_percent=p>99?99:p; pthread_mutex_unlock(&mx); }
 static char message[400]; static int fail(const char*f,...){ if(!message[0]){ va_list a; va_start(a,f); vsnprintf(message,sizeof message,f,a); va_end(a); } return 0; }
-static int full(void){ return fail("Couldn't write the game files. Is there enough free space?"); }
+int import_wrong_copy;
+static int full(void){ import_wrong_copy=0; return fail("Couldn't write the game files. Is there enough free space?"); }
 
 static u32 crct[256]; static u32 crc(u32 c,const u8*p,size_t n){ if(!crct[1]) for(u32 i=0;i<256;i++){ u32 v=i; for(int k=0;k<8;k++) v=v>>1^(v&1?0xedb88320u:0); crct[i]=v; } c=~c; while(n--) c=crct[(c^*p++)&255]^c>>8; return ~c; }
 
@@ -211,11 +212,20 @@ static int work(const char*src,const char*dir){
   for(int i=0;i<nd;i++) if(has_music(&discs[i])) return make_music(&discs[i],dir);
   return 1; }
 
+// import.txt says which version of this importer made the folder, and from which copy. Raise VERSION when the result changes.
+#define VERSION 1
+static void mark(const char*src,char*o,int n){ struct stat s; memset(&s,0,sizeof s); stat(src,&s); snprintf(o,n,"%lld %lld %s",S_ISDIR(s.st_mode)?0ll:(long long)s.st_size,(long long)s.st_mtime,src); }
+static int stamp(const char*src,const char*dir){ char p[PATHN+64],m[PATHN+64]; mark(src,m,sizeof m); snprintf(p,sizeof p,"%s/import.txt",dir); FILE*f=fopen(p,"wb"); int ok=f&&fprintf(f,"%d\n%s\n",VERSION,m)>0; if(f&&fclose(f)) ok=0; return ok?1:full(); }
+int import_current(const char*src,const char*dir){ char p[PATHN+64],m[PATHN+64],l[PATHN+64]=""; int v=1; snprintf(p,sizeof p,"%s/import.txt",dir); FILE*f=fopen(p,"rb"); // no file: made by version 1, before there was one
+  if(f){ if(fscanf(f,"%d ",&v)!=1) v=0; if(fgets(l,sizeof l,f)) l[strcspn(l,"\n")]=0; fclose(f); } if(v!=VERSION) return 0; if(!src) return 1; mark(src,m,sizeof m); return !strcmp(l,m); }
+void import_clean(const char*dest){ char p[PATHN]; snprintf(p,PATHN,"%s.importing",dest); wipe(p); }
+
 int import_run(const char*src,const char*dest,char*err,int n){
   char st[PATHN],old[PATHN]; snprintf(st,PATHN,"%s.importing",dest); snprintf(old,PATHN,"%s.old",dest); snprintf(tmpdir,PATHN,"%s/unpacked",st);
-  message[0]=0; import_percent=0; done_=total_=0; nen=seen=ntmp=0; wipe(st); int ok=!mkdir(st,0755)&&!mkdir(tmpdir,0755); if(!ok) full(); else ok=work(src,st);
+  message[0]=0; import_percent=0; import_wrong_copy=1; done_=total_=0; nen=seen=ntmp=0; wipe(st); int ok=!mkdir(st,0755)&&!mkdir(tmpdir,0755); if(!ok) full(); else ok=work(src,st);
   free(discs); discs=0; free(en); en=0; nen=cap=0; wipe(tmpdir);
-  if(ok){ wipe(old); struct stat s; int had=!stat(dest,&s); if(had&&rename(dest,old)) ok=fail("Couldn't replace the old game files. Are they in use?"); else if(rename(st,dest)){ if(had) rename(old,dest); ok=fail("Couldn't put the game files in place."); } else wipe(old); }
+  if(ok) ok=stamp(src,st);
+  if(ok){ wipe(old); struct stat s; int had=!stat(dest,&s); if(had&&rename(dest,old)) import_wrong_copy=0,ok=fail("Couldn't replace the old game files. Are they in use?"); else if(rename(st,dest)){ if(had) rename(old,dest); import_wrong_copy=0; ok=fail("Couldn't put the game files in place."); } else wipe(old); }
   if(!ok) wipe(st); snprintf(err,n,"%s",ok?"":message); import_percent=ok?100:0; return ok; }
 
 // For the launchers: the same, in the background.

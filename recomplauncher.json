@@ -1,0 +1,230 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "SideLine",
+  "repo": "avalon-biskup/sideline-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your SideLine CD image: the .cue file with its .bin beside it, or the folder that holds them",
+      "help": "The 1996 DOS release, such as the one in eXoDOS. An .iso works too, but has no music.",
+      "formats": [{ "type": "file" }, { "type": "folder" }],
+      "check": { "iso9660": "SIDELINE.PKS" }
+    }
+  ],
+  "prepare": {
+    "program": ["SideLine.app", "SideLine.exe", "SideLine-x86_64.AppImage"],
+    "args": ["--prepare", "--game={input:game}"],
+    "label": "Game files, and the CD music as MP3",
+    "done": ["{data}/game/image.bin", "{data}/game/SIDELINE.PKS"],
+    "keeps_copy": true
+  },
+  "start": {
+    "program": ["SideLine.app", "SideLine.exe", "SideLine-x86_64.AppImage"],
+    "args": ["--play"],
+    "opens": "game"
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [{ "path": "{data}/settings.ini" }],
+      "new": {
+        "SideLine/aspect": "2",
+        "SideLine/fullscreen": "0",
+        "SideLine/smooth": "0",
+        "SideLine/music": "90",
+        "SideLine/sfx": "100",
+        "SideLine/pad1": "0",
+        "SideLine/pad2": "0"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "group": "Display",
+      "help": "Wide shows more of the level ahead of you, with nothing stretched.",
+      "choices": [
+        { "label": "4:3 Original", "set": { "SideLine/aspect": "0" } },
+        { "label": "16:10 Wide", "set": { "SideLine/aspect": "1" } },
+        { "label": "16:9 Wide", "set": { "SideLine/aspect": "2" } }
+      ],
+      "defaults": { "SideLine/aspect": "2" }
+    },
+    {
+      "id": "fullscreen",
+      "label": "Full screen",
+      "group": "Display",
+      "help": "Alt+Enter switches while you play. Big Picture mode always starts full screen.",
+      "choices": [
+        { "label": "Off", "set": { "SideLine/fullscreen": "0" } },
+        { "label": "On", "set": { "SideLine/fullscreen": "1" } }
+      ],
+      "defaults": { "SideLine/fullscreen": "0" }
+    },
+    {
+      "id": "smooth",
+      "label": "Smooth scaling",
+      "group": "Display",
+      "help": "Softens the pixels. Leave it off to keep them sharp.",
+      "choices": [
+        { "label": "Off", "set": { "SideLine/smooth": "0" } },
+        { "label": "On", "set": { "SideLine/smooth": "1" } }
+      ],
+      "defaults": { "SideLine/smooth": "0" }
+    },
+    {
+      "id": "music",
+      "label": "Music volume",
+      "group": "Sound",
+      "slider": { "key": "SideLine/music", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "SideLine/music": "90" }
+    },
+    {
+      "id": "sfx",
+      "label": "Effects volume",
+      "group": "Sound",
+      "slider": { "key": "SideLine/sfx", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "SideLine/sfx": "100" }
+    },
+    {
+      "id": "pad1",
+      "label": "Player 1's controller",
+      "group": "Controllers",
+      "help": "Automatic gives the first controller to player 1 and the second to player 2.",
+      "choices": [
+        { "label": "Automatic", "set": { "SideLine/pad1": "0" } },
+        { "label": "Off", "set": { "SideLine/pad1": "-1" } }
+      ],
+      "defaults": { "SideLine/pad1": "0" }
+    },
+    {
+      "id": "pad2",
+      "label": "Player 2's controller",
+      "group": "Controllers",
+      "choices": [
+        { "label": "Automatic", "set": { "SideLine/pad2": "0" } },
+        { "label": "Off", "set": { "SideLine/pad2": "-1" } }
+      ],
+      "defaults": { "SideLine/pad2": "0" }
+    },
+    {
+      "id": "fire1",
+      "label": "Player 1: Fire",
+      "group": "Controller buttons",
+      "help": "Give each action a button of its own.",
+      "choices": [
+        { "label": "Default (A)", "set": { "SideLine/fire1": "default" } },
+        { "label": "A or Cross", "set": { "SideLine/fire1": "a" } },
+        { "label": "B or Circle", "set": { "SideLine/fire1": "b" } },
+        { "label": "X or Square", "set": { "SideLine/fire1": "x" } },
+        { "label": "Y or Triangle", "set": { "SideLine/fire1": "y" } },
+        { "label": "LB or L1", "set": { "SideLine/fire1": "lb" } },
+        { "label": "RB or R1", "set": { "SideLine/fire1": "rb" } },
+        { "label": "LT or L2", "set": { "SideLine/fire1": "lt" } },
+        { "label": "RT or R2", "set": { "SideLine/fire1": "rt" } }
+      ],
+      "defaults": { "SideLine/fire1": "default" }
+    },
+    {
+      "id": "change1",
+      "label": "Player 1: Change weapon",
+      "group": "Controller buttons",
+      "choices": [
+        { "label": "Default (B or RB)", "set": { "SideLine/change1": "default" } },
+        { "label": "A or Cross", "set": { "SideLine/change1": "a" } },
+        { "label": "B or Circle", "set": { "SideLine/change1": "b" } },
+        { "label": "X or Square", "set": { "SideLine/change1": "x" } },
+        { "label": "Y or Triangle", "set": { "SideLine/change1": "y" } },
+        { "label": "LB or L1", "set": { "SideLine/change1": "lb" } },
+        { "label": "RB or R1", "set": { "SideLine/change1": "rb" } },
+        { "label": "LT or L2", "set": { "SideLine/change1": "lt" } },
+        { "label": "RT or R2", "set": { "SideLine/change1": "rt" } }
+      ],
+      "defaults": { "SideLine/change1": "default" }
+    },
+    {
+      "id": "bomb1",
+      "label": "Player 1: Bomb",
+      "group": "Controller buttons",
+      "choices": [
+        { "label": "Default (X or Y)", "set": { "SideLine/bomb1": "default" } },
+        { "label": "A or Cross", "set": { "SideLine/bomb1": "a" } },
+        { "label": "B or Circle", "set": { "SideLine/bomb1": "b" } },
+        { "label": "X or Square", "set": { "SideLine/bomb1": "x" } },
+        { "label": "Y or Triangle", "set": { "SideLine/bomb1": "y" } },
+        { "label": "LB or L1", "set": { "SideLine/bomb1": "lb" } },
+        { "label": "RB or R1", "set": { "SideLine/bomb1": "rb" } },
+        { "label": "LT or L2", "set": { "SideLine/bomb1": "lt" } },
+        { "label": "RT or R2", "set": { "SideLine/bomb1": "rt" } }
+      ],
+      "defaults": { "SideLine/bomb1": "default" }
+    },
+    {
+      "id": "fire2",
+      "label": "Player 2: Fire",
+      "group": "Controller buttons",
+      "help": "Give each action a button of its own.",
+      "choices": [
+        { "label": "Default (A)", "set": { "SideLine/fire2": "default" } },
+        { "label": "A or Cross", "set": { "SideLine/fire2": "a" } },
+        { "label": "B or Circle", "set": { "SideLine/fire2": "b" } },
+        { "label": "X or Square", "set": { "SideLine/fire2": "x" } },
+        { "label": "Y or Triangle", "set": { "SideLine/fire2": "y" } },
+        { "label": "LB or L1", "set": { "SideLine/fire2": "lb" } },
+        { "label": "RB or R1", "set": { "SideLine/fire2": "rb" } },
+        { "label": "LT or L2", "set": { "SideLine/fire2": "lt" } },
+        { "label": "RT or R2", "set": { "SideLine/fire2": "rt" } }
+      ],
+      "defaults": { "SideLine/fire2": "default" }
+    },
+    {
+      "id": "change2",
+      "label": "Player 2: Change weapon",
+      "group": "Controller buttons",
+      "choices": [
+        { "label": "Default (B or RB)", "set": { "SideLine/change2": "default" } },
+        { "label": "A or Cross", "set": { "SideLine/change2": "a" } },
+        { "label": "B or Circle", "set": { "SideLine/change2": "b" } },
+        { "label": "X or Square", "set": { "SideLine/change2": "x" } },
+        { "label": "Y or Triangle", "set": { "SideLine/change2": "y" } },
+        { "label": "LB or L1", "set": { "SideLine/change2": "lb" } },
+        { "label": "RB or R1", "set": { "SideLine/change2": "rb" } },
+        { "label": "LT or L2", "set": { "SideLine/change2": "lt" } },
+        { "label": "RT or R2", "set": { "SideLine/change2": "rt" } }
+      ],
+      "defaults": { "SideLine/change2": "default" }
+    },
+    {
+      "id": "bomb2",
+      "label": "Player 2: Bomb",
+      "group": "Controller buttons",
+      "choices": [
+        { "label": "Default (X or Y)", "set": { "SideLine/bomb2": "default" } },
+        { "label": "A or Cross", "set": { "SideLine/bomb2": "a" } },
+        { "label": "B or Circle", "set": { "SideLine/bomb2": "b" } },
+        { "label": "X or Square", "set": { "SideLine/bomb2": "x" } },
+        { "label": "Y or Triangle", "set": { "SideLine/bomb2": "y" } },
+        { "label": "LB or L1", "set": { "SideLine/bomb2": "lb" } },
+        { "label": "RB or R1", "set": { "SideLine/bomb2": "rb" } },
+        { "label": "LT or L2", "set": { "SideLine/bomb2": "lt" } },
+        { "label": "RT or R2", "set": { "SideLine/bomb2": "rt" } }
+      ],
+      "defaults": { "SideLine/bomb2": "default" }
+    }
+  ],
+  "groups": [{ "id": "Controller buttons", "advanced": true }],
+  "saves": ["{data}/RANK.DAT", "{data}/settings.ini"],
+  "folders": {
+    "game": [{ "path": "{data}/game" }],
+    "logs": [{ "path": "{data}" }]
+  },
+  "system": {
+    "windows": { "version": "10" },
+    "linux": { "glibc": "2.35" },
+    "macos": { "version": "11" }
+  }
+}

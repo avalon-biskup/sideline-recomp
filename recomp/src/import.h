@@ -6,3 +6,6 @@ int import_state(const char**err);                              // 0 idle, 1 wor
 extern volatile int import_percent;
 int import_ready(const char*dir);                               // the game can be played from there
 int import_has_music(const char*dir);
+int import_current(const char*src,const char*dir);              // imported by this version, from src (or from anywhere: 0)
+void import_clean(const char*dest);                             // removes what an import that was cut off left behind
+extern int import_wrong_copy;                                   // the last import failed because of the player's files

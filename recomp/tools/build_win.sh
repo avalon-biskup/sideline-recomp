@@ -24,7 +24,7 @@ x86_64-w64-mingw32-windres $O/sideline.rc -O coff -o $O/obj/res.o
 CF=(-O2 -w -fno-strict-aliasing -fwrapv -Isrc -I$SDL/include/SDL2 -Ilame/win/include)
 objs=()
 for f in gen/gen_*.c; do o=$O/obj/${f:t:r}.o; objs+=$o; [[ $o -nt $f && $o -nt src/cpu.h ]] || echo "$CC -O1 -w -fno-strict-aliasing -fwrapv -Isrc -c $f -o $o"; done > $O/jobs
-for f in src/rt.c src/wide.c src/rumble.c src/video.c src/import.c src/audio_win.c src/main_win.c; do o=$O/obj/${f:t:r}.o; objs+=$o; echo "$CC $CF -c $f -o $o"; done >> $O/jobs
+for f in src/rt.c src/wide.c src/rumble.c src/video.c src/import.c src/setup.c src/buttons.c src/audio_win.c src/main_win.c; do o=$O/obj/${f:t:r}.o; objs+=$o; echo "$CC $CF -c $f -o $o"; done >> $O/jobs
 xargs -P 8 -I{} sh -c '{}' < $O/jobs
 $CC -o $OUT/SideLine.exe $objs $O/obj/res.o -mwindows -static -static-libgcc -Wl,--stack,16777216 -Wl,--image-base,0x140000000 \
   -L$SDL/lib -lSDL2 lame/win/lib/libmp3lame.a -lwinmm -lmfuuid -lole32 -lpropsys -lcomctl32 -lshell32 -luuid -lgdi32 -limm32 -loleaut32 -lsetupapi -lversion -lcfgmgr32 -luser32 -ladvapi32
@@ -38,6 +38,6 @@ b=open(sys.argv[1],"rb").read(); off=struct.unpack_from("<I",b,10)[0]; w,h=struc
 px=b[off:off+st*abs(h)]
 if h<0: px=b"".join(px[i*st:(i+1)*st] for i in reversed(range(-h)))
 hd=bytearray(b[:off]); struct.pack_into("<i",hd,22,abs(h)); open(sys.argv[2],"wb").write(bytes(hd)+px)' $O/banner.bmp $OUT/data/banner.bmp
-cp win/res/README.txt $OUT/README.txt; cp lame/COPYING $OUT/data/LAME-LICENSE.txt
+cp win/res/README.txt ../recomplauncher.json $OUT/; cp lame/COPYING $OUT/data/LAME-LICENSE.txt
 rm -f $DEST/SideLine-Windows.zip; (cd $DEST && zip -qr -9 SideLine-Windows.zip SideLine-Windows)
 echo built $OUT and $DEST/SideLine-Windows.zip

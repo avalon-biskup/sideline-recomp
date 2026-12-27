@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 // config chosen by the launcher
-typedef struct { int aspect; /*0=4:3 1=16:10 2=16:9*/ int fullscreen; int smooth; int music_vol; int sfx_vol; int pad[2]; /*per player: 0=any -1=none, else a maker and model*/ } Config;
+typedef struct { int aspect; /*0=4:3 1=16:10 2=16:9*/ int fullscreen; int smooth; int music_vol; int sfx_vol; int pad[2]; /*per player: 0=any -1=none, else a maker and model*/ unsigned map[2][5]; /*per player and action: controller buttons, 0=the usual ones*/ } Config;
 extern Config cfg;
 extern int ws_w,ws_show; void ws_init(void); u8*ws_buf(int i);
 u64 now_us(void);
@@ -24,3 +24,9 @@ void snd_init(void);
 extern char data_dir[1024],save_dir[1024],mp3_dir[1024],res_dir[1024];   // res_dir: what ships with the app
 int launcher_run(void);
 void fatal(const char*fmt,...);
+void cfg_load(const char*ini); void cfg_save(const char*ini); int setup_run(int argc,char**argv);   // setup.c
+// buttons.c: what the controller buttons do, per player
+enum{ A_FIRE,A_CHANGE,A_BOMB,A_START,A_BACK,NACT }; extern const char*const act_name[NACT];
+u32 map_get(int p,int a); void map_set(int p,int a,int bit); void map_reset(int p); void map_label(int p,int a,char*o,int n);
+void map_key(int p,int a,char*o); void map_write(int p,int a,char*o); int map_read(const char*key,const char*v); int map_bit(const char*s,int n);
+u32 pad_held(void*controller); int pad_model(int j); int pad_there(int p); void pad_listen(int p); int pad_heard(void); void pad_unlisten(void);

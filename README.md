@@ -12,6 +12,7 @@ Play EMAG's *SideLine* as a real macOS, Windows or Linux program. No DOSBox, no 
 ![Linux](https://img.shields.io/badge/Linux-Ubuntu%2022.04%2B%20·%20x86--64-e95420?style=flat-square&logo=ubuntu&logoColor=white)
 ![Widescreen](https://img.shields.io/badge/widescreen-16%3A9%20and%2016%3A10-2ea043?style=flat-square)
 ![Players](https://img.shields.io/badge/players-1%20or%202-8957e5?style=flat-square)
+[![License](https://img.shields.io/badge/license-GPL%20v3%2B-blue?style=flat-square)](LICENSE)
 
 [At a glance](#-at-a-glance) · [First start](#-first-start) · [Before and after](#-before-and-after) · [What's new](#-what-was-added) · [Controls](#-controls) · [Good to know](#-good-to-know) · [Build it](#-build-it-yourself) · [How it works](#-how-it-works) · [Credits](#-built-on-the-work-of-others)
 
@@ -267,6 +268,15 @@ in for DOS, the VGA card and the sound card.
 
 **Made for this project:** the translator, the runtime, the game import, widescreen, rumble, the levelled music, the launchers and the
 packaging for the three systems.
+
+## ⚖️ License
+
+The code made for this project is free software under the [GNU General Public License, version 3](LICENSE) or, at your
+option, any later version. It comes with no warranty.
+
+The license doesn't cover *SideLine* itself: the game, its artwork (including the pictures, banner and icon here), its music,
+and the code translated from `MAIN.EXE` in the finished builds belong to their owners. The projects listed above keep their
+own licenses.
 
 ---
 

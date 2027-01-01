@@ -1,0 +1,68 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "SideLine",
+  "system": "PC (DOS)",
+  "type": "recomp",
+  "original": {
+    "revision": "1996 CD release",
+    "files": [
+      {
+        "name": "MAIN.EXE",
+        "sha1": "9673137f53bff7c6f42d9b99ecba3a6096921b06",
+        "crc32": "86527d96",
+        "size": 977125
+      },
+      {
+        "name": "SIDELINE.PKS",
+        "sha1": "c99e0b42531bd63cff797c0e58e62649aac57a3a",
+        "crc32": "9899b555",
+        "size": 167176798
+      },
+      {
+        "name": "SOUND.DPF",
+        "sha1": "2a2f59e4e97337f2e0542d608aa7c8991b5d69ba",
+        "crc32": "a48ccbaf",
+        "size": 296872
+      },
+      {
+        "name": "MUSIC.MPF",
+        "sha1": "d2eda1716dbf6b183651aee6e43f7415f79408fe",
+        "crc32": "0193694e",
+        "size": 149640
+      },
+      {
+        "name": "SIDELINE.CD",
+        "sha1": "a5080aa4180e9158be671ef8b626732d471c1d9d",
+        "crc32": "a3e91abb",
+        "size": 7412
+      },
+      {
+        "name": "APIFONT.FNT",
+        "sha1": "d7652d35f99766abbe7ceca3e485eb250ffd68c3",
+        "crc32": "d76d438f",
+        "size": 4104
+      }
+    ]
+  },
+  "project": "SideLine Recomp",
+  "status": "released",
+  "targets": [
+    "Windows",
+    "Linux",
+    "macOS"
+  ],
+  "approach": "Static recompilation to C ahead of time, with a native runtime (SDL2)",
+  "maintainers": [
+    {
+      "name": "avalon-biskup",
+      "link": "https://github.com/avalon-biskup"
+    }
+  ],
+  "launchers": [
+    {
+      "path": "recomplauncher.json",
+      "format": "RecompLauncher"
+    }
+  ],
+  "notes": "Needs the game's CD image: the image, a folder or a zip that holds it. Widescreen in 16:9 and 16:10, controller rumble. The Windows build hasn't been run on a Windows PC yet, and the ending hasn't been checked."
+}
